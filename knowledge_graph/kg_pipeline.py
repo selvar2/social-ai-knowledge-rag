@@ -2,12 +2,13 @@
 
 import os
 import time
+import warnings
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 
 from graphiti_core import Graphiti
 from graphiti_core.nodes import EpisodeType
-from neo4j import GraphDatabase
+from neo4j import GraphDatabase, NotificationDisabledCategory
 from langchain_openai import ChatOpenAI
 
 
@@ -38,10 +39,12 @@ class KnowledgeGraphRAG:
         self.openai_api_key = openai_api_key
         self.model_name = model_name
 
-        # Initialize Neo4j driver
+        # Initialize Neo4j driver with notification filtering
+        # Suppress warnings about unknown labels (e.g., Episode label that may not exist yet)
         self.driver = GraphDatabase.driver(
             neo4j_uri,
-            auth=(neo4j_user, neo4j_password)
+            auth=(neo4j_user, neo4j_password),
+            notifications_disabled_categories=[NotificationDisabledCategory.UNRECOGNIZED]
         )
 
         # Initialize Graphiti with new API (v0.3.6+)

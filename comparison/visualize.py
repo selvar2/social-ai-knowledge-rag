@@ -2,9 +2,16 @@
 
 import matplotlib.pyplot as plt
 import numpy as np
+import os
 from typing import List, Dict, Any
 from pyvis.network import Network
 from neo4j import GraphDatabase
+
+
+def _get_pyvis_template_dir():
+    """Get the pyvis template directory."""
+    import pyvis
+    return os.path.join(os.path.dirname(pyvis.__file__), "templates")
 
 
 def visualize_graph(
@@ -29,7 +36,7 @@ def visualize_graph(
     # Connect to Neo4j
     driver = GraphDatabase.driver(neo4j_uri, auth=(neo4j_user, neo4j_password))
 
-    # Create network
+    # Create network with explicit template directory
     net = Network(
         height="750px",
         width="100%",
@@ -37,6 +44,9 @@ def visualize_graph(
         font_color="white",
         directed=True
     )
+    
+    # Set template directory explicitly to avoid NoneType template error
+    net.set_template_dir(_get_pyvis_template_dir())
 
     net.barnes_hut(
         gravity=-80000,
@@ -116,8 +126,8 @@ def visualize_graph(
 
     driver.close()
 
-    # Save visualization
-    net.show(output_file)
+    # Save visualization - use save_graph instead of show to avoid template issues
+    net.save_graph(output_file)
     print(f"Knowledge graph visualization saved to: {output_file}")
 
 
@@ -250,6 +260,9 @@ def create_entity_relationship_diagram(
         font_color="black",
         directed=True
     )
+    
+    # Set template directory explicitly to avoid NoneType template error
+    net.set_template_dir(_get_pyvis_template_dir())
 
     with driver.session() as session:
         # Get entity and connected nodes
@@ -286,5 +299,6 @@ def create_entity_relationship_diagram(
 
     driver.close()
 
-    net.show(output_file)
+    # Save visualization - use save_graph instead of show to avoid template issues
+    net.save_graph(output_file)
     print(f"Entity relationship diagram saved to: {output_file}")

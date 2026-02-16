@@ -1,14 +1,59 @@
 # Quick Start Guide
 
-Get the demo running in 5 minutes!
+Get the demo running in under 2 minutes with automated setup!
 
 ## Prerequisites
 
-- Python 3.9+
-- Docker Desktop installed and running
-- OpenAI API key ([Get one here](https://platform.openai.com/api-keys))
+- **Python 3.10+** installed
+- **Docker Desktop** installed and running
+- **OpenAI API key** ([Get one here](https://platform.openai.com/api-keys))
 
-## Step 1: Set Up Neo4j (1 minute)
+---
+
+## One-Click Setup (Recommended)
+
+### Windows (PowerShell)
+
+```powershell
+# 1. Run the automated setup script
+.\setup.ps1
+
+# 2. Edit .env file and add your OpenAI API key
+# (The script will remind you if not configured)
+
+# 3. Run the demo
+.\run.ps1
+```
+
+### Linux/Mac (Bash)
+
+```bash
+# 1. Make scripts executable
+chmod +x setup.sh run.sh
+
+# 2. Run the automated setup script
+./setup.sh
+
+# 3. Edit .env file and add your OpenAI API key
+# (The script will remind you if not configured)
+
+# 4. Run the demo
+./run.sh
+```
+
+**That's it!** The setup script automatically:
+- Creates a Python virtual environment
+- Installs all dependencies
+- Starts Neo4j via Docker
+- Configures default settings
+
+---
+
+## Manual Setup (Alternative)
+
+If you prefer manual setup or need more control:
+
+### Step 1: Set Up Neo4j (1 minute)
 
 ```bash
 # Start Neo4j with Docker
@@ -18,43 +63,45 @@ docker-compose up -d
 docker ps
 ```
 
-You should see `neo4j-kg-demo` running on ports 7474 and 7687.
+You should see `knowledge-graph-neo4j` running on ports 7474 and 7687.
 
-**Optional**: Open http://localhost:7474 in your browser to access Neo4j Browser
+**Neo4j Browser**: http://localhost:7474
 - Username: `neo4j`
 - Password: `knowledge_graph_demo_2024`
 
-## Step 2: Set Up Python Environment (2 minutes)
+### Step 2: Set Up Python Environment (2 minutes)
 
 ```bash
 # Create virtual environment
-python -m venv venv
+python -m venv knowgraphvenv
 
 # Activate it
 # Windows:
-venv\Scripts\activate
+knowgraphvenv\Scripts\activate
 # macOS/Linux:
-source venv/bin/activate
+source knowgraphvenv/bin/activate
 
 # Install dependencies
 pip install -r requirements.txt
 ```
 
-## Step 3: Configure OpenAI API Key (30 seconds)
-
-Edit the `.env` file and add your OpenAI API key:
+### Step 3: Configure Environment (30 seconds)
 
 ```bash
-OPENAI_API_KEY=sk-your-actual-api-key-here
+# Copy the example environment file
+cp .env.example .env
+
+# Edit .env and add your OpenAI API key
+# OPENAI_API_KEY=sk-your-actual-api-key-here
 ```
 
-The Neo4j settings are already configured to match the Docker setup!
-
-## Step 4: Run the Demo (30 seconds)
+### Step 4: Run the Demo
 
 ```bash
 python demo.py
 ```
+
+---
 
 ## First Time Setup
 
@@ -81,7 +128,21 @@ From the menu, try this sequence:
    - Ask your own questions
    - See real-time comparisons
 
+---
+
 ## Troubleshooting
+
+### Setup script fails
+
+**Windows**: Run PowerShell as Administrator if you get permission errors:
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+**Linux/Mac**: Make sure scripts are executable:
+```bash
+chmod +x setup.sh run.sh
+```
 
 ### Neo4j won't start
 
@@ -90,8 +151,8 @@ From the menu, try this sequence:
 docker ps -a
 
 # Stop any existing Neo4j containers
-docker stop neo4j-kg-demo
-docker rm neo4j-kg-demo
+docker stop knowledge-graph-neo4j
+docker rm knowledge-graph-neo4j
 
 # Try again
 docker-compose up -d
@@ -103,7 +164,8 @@ docker-compose up -d
 # Upgrade pip first
 python -m pip install --upgrade pip
 
-# Try installing again
+# Install with binary wheels only (avoids compilation issues)
+pip install numpy --only-binary :all:
 pip install -r requirements.txt
 ```
 
@@ -117,12 +179,31 @@ pip install -r requirements.txt
 
 First run is slow because it builds the knowledge graph. Subsequent runs use the cached graph and are much faster!
 
-## What's Next?
+---
 
-- Read the full [README.md](README.md) for detailed documentation
-- Try all 7 demo questions
-- Customize with your own data
-- Present to your audience!
+## Script Reference
+
+| Script | Description |
+|--------|-------------|
+| `setup.ps1` / `setup.sh` | Full environment setup (run once) |
+| `run.ps1` / `run.sh` | Quick start the demo |
+| `docker-compose.yml` | Neo4j container configuration |
+
+### Setup Script Options
+
+**Windows:**
+```powershell
+.\setup.ps1 -Force        # Recreate virtual environment
+.\setup.ps1 -SkipDocker   # Skip Docker/Neo4j (use external Neo4j)
+```
+
+**Linux/Mac:**
+```bash
+./setup.sh --force        # Recreate virtual environment
+./setup.sh --skip-docker  # Skip Docker/Neo4j (use external Neo4j)
+```
+
+---
 
 ## Stopping the Demo
 
@@ -138,4 +219,13 @@ docker-compose down -v
 
 ---
 
-**You're ready to demo!** 🚀
+## What's Next?
+
+- Read the full [README.md](README.md) for detailed documentation
+- Try all 7 demo questions
+- Customize with your own data
+- Present to your audience!
+
+---
+
+**You're ready to demo!** 
